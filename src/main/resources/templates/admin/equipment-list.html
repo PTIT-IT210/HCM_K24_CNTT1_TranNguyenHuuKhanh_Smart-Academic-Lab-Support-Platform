@@ -61,22 +61,22 @@
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:each="eq : ${equipments.content}">
-                    <td><code th:text="${eq.code}"></code></td>
-                    <td th:text="${eq.name}"></td>
-                    <td><span class="badge bg-secondary" th:text="${eq.category}"></span></td>
-                    <td th:text="${eq.labRoomTypeName}"></td>
-                    <td th:text="${eq.quantityTotal}"></td>
+                <tr th:each="item : ${equipments.content}">
+                    <td><code th:text="${item.code}"></code></td>
+                    <td th:text="${item.name}"></td>
+                    <td><span class="badge bg-secondary" th:text="${item.category}"></span></td>
+                    <td th:text="${item.labRoomTypeName}"></td>
+                    <td th:text="${item.quantityTotal}"></td>
                     <td>
-                        <span th:class="${eq.quantityAvailable > 0 ? 'text-success fw-bold' : 'text-danger fw-bold'}"
-                              th:text="${eq.quantityAvailable}"></span>
+                        <span th:class="${item.quantityAvailable > 0 ? 'text-success fw-bold' : 'text-danger fw-bold'}"
+                              th:text="${item.quantityAvailable}"></span>
                     </td>
-                    <td th:text="${eq.unit}"></td>
+                    <td th:text="${item.unit}"></td>
                     <td class="text-end">
-                        <a th:href="@{/admin/equipments/{id}/edit(id=${eq.id})}" class="btn btn-sm btn-outline-primary me-1">
+                        <a th:href="@{/admin/equipments/{id}/edit(id=${item.id})}" class="btn btn-sm btn-outline-primary me-1">
                             <i class="bi bi-pencil"></i>
                         </a>
-                        <form th:action="@{/admin/equipments/{id}/delete(id=${eq.id})}" method="post" class="d-inline"
+                        <form th:action="@{/admin/equipments/{id}/delete(id=${item.id})}" method="post" class="d-inline"
                               onsubmit="return confirm('Bạn chắc chắn muốn xóa?')">
                             <button type="submit" class="btn btn-sm btn-outline-danger">
                                 <i class="bi bi-trash"></i>

@@ -25,7 +25,7 @@ public class AcademicEvaluation {
 
     // Điểm 1–10, check constraint đã có ở DB
     @Column(nullable = false)
-    private Byte score;
+    private Integer score;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "competency_level", nullable = false, length = 20)

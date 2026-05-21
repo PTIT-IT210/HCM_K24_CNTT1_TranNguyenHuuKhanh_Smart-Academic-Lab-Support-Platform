@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
+@Slf4j
 
 @Controller
 @RequestMapping("/lecturer")
@@ -47,6 +49,7 @@ public class EvaluationController {
                               Model model) {
         List<SessionResponse> sessions =
                 mentoringService.getPendingSessionsByLecturer(currentUser.getId());
+        sessions.forEach(s -> log.info("=== session id={}, student={}", s.getId(), s.getStudentName()));
         model.addAttribute("sessions", sessions);
         return "lecturer/session-list";
     }

@@ -25,7 +25,7 @@ public class AcademicProfileResponse {
     private SessionStatus sessionStatus;
 
     // Đánh giá (có thể null nếu chưa đánh giá)
-    private Byte score;
+    private Integer score;
     private CompetencyLevel competencyLevel;
     private String comments;
     private String recommendations;

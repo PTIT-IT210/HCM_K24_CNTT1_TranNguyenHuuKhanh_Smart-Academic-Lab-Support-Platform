@@ -73,12 +73,12 @@
                     </tr>
                     </thead>
                     <tbody>
-                    <tr th:each="eq : ${h.borrowedEquipments}">
-                        <td><code th:text="${eq.equipmentCode}"></code></td>
-                        <td th:text="${eq.equipmentName}"></td>
-                        <td><span class="badge bg-secondary" th:text="${eq.category}"></span></td>
-                        <td th:text="${eq.quantityRequested}"></td>
-                        <td th:text="${eq.quantityIssued}"></td>
+                    <tr th:each="record : ${h.borrowedEquipments}">
+                        <td><code th:text="${record.equipmentCode}"></code></td>
+                        <td th:text="${record.equipmentName}"></td>
+                        <td><span class="badge bg-secondary" th:text="${record.category}"></span></td>
+                        <td th:text="${record.quantityRequested}"></td>
+                        <td th:text="${record.quantityIssued}"></td>
                     </tr>
                     </tbody>
                 </table>

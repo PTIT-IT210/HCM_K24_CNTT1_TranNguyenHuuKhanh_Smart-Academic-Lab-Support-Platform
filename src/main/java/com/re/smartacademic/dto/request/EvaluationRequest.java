@@ -15,7 +15,7 @@ public class EvaluationRequest {
     @NotNull(message = "Điểm đánh giá không được để trống")
     @Min(value = 1, message = "Điểm tối thiểu là 1")
     @Max(value = 10, message = "Điểm tối đa là 10")
-    private Byte score;
+    private Integer score;
 
     @NotNull(message = "Vui lòng chọn mức năng lực")
     private CompetencyLevel competencyLevel;

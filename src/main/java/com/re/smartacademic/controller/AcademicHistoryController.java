@@ -10,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import java.util.Collections;
 import java.util.List;
 
 @Controller
@@ -19,16 +20,17 @@ public class AcademicHistoryController {
 
     private final MentoringService mentoringService;
 
-    // ----------------------------------------------------------------
-    // GET /student/history
-    // CORE-07: Hồ sơ học thuật liên kết – JOIN nhiều bảng
-    // ----------------------------------------------------------------
     @GetMapping("/history")
     public String academicHistory(@AuthenticationPrincipal SecurityUser currentUser,
                                   Model model) {
         List<AcademicProfileResponse> history =
                 mentoringService.getAcademicHistory(currentUser.getId());
-        model.addAttribute("history", history);
+
+        // Đảm bảo không bao giờ truyền null vào model
+        // Thymeleaf th:each không chấp nhận null, chỉ chấp nhận empty list
+        model.addAttribute("history",
+                history != null ? history : Collections.emptyList());
+
         return "student/history";
     }
 }

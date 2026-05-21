@@ -22,7 +22,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
+import lombok.extern.slf4j.Slf4j;
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class MentoringService {
@@ -166,6 +169,8 @@ public class MentoringService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ sinh viên."));
 
         List<MentoringSession> sessions = sessionRepository.findHistoryByStudentId(student.getId());
+        log.info("=== DEBUG sessions: {}", sessions);   // null hay empty list?
+
 
         return sessions.stream().map(session -> {
             // Tìm đánh giá nếu có
@@ -205,7 +210,7 @@ public class MentoringService {
                     .borrowStatus(borrowingRecord != null ? borrowingRecord.getStatus() : null)
                     .borrowedEquipments(borrowedEquipments)
                     .build();
-        }).toList();
+        }).collect(Collectors.toList());
     }
 
     // ----------------------------------------------------------------

@@ -16,10 +16,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
+@Slf4j
+
 
 @Service
 @RequiredArgsConstructor
 public class EquipmentService {
+
+
 
     private final EquipmentRepository equipmentRepository;
     private final LabRoomTypeRepository labRoomTypeRepository;
@@ -29,10 +34,18 @@ public class EquipmentService {
      */
     @Transactional(readOnly = true)
     public PageResponse<EquipmentResponse> search(String keyword, EquipmentCategory category, Pageable pageable) {
-        String searchKeyword = (keyword == null || keyword.isBlank()) ? null : keyword.trim();
-        Page<Equipment> page = equipmentRepository.searchActive(searchKeyword, category, pageable);
-        Page<EquipmentResponse> responsePage = page.map(this::toResponse);
-        return new PageResponse<>(responsePage);
+        String kw = (keyword == null || keyword.isBlank()) ? null : keyword.trim();
+
+        // Tách 2 query riêng thay vì dùng :category IS NULL trong JPQL
+        // vì Hibernate không xử lý null enum parameter ổn định
+        Page<Equipment> page = (category != null)
+                ? equipmentRepository.searchActiveWithCategory(kw, category, pageable)
+                : equipmentRepository.searchActiveNoCategory(kw, pageable);
+
+        log.info("=== DEBUG page: {}", page);           // null hay không?
+        log.info("=== DEBUG page.content: {}", page.getContent());
+
+        return new PageResponse<>(page.map(this::toResponse));
     }
 
     /**

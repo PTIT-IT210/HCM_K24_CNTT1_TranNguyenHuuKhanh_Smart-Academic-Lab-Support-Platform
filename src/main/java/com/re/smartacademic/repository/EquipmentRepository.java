@@ -18,26 +18,40 @@ public interface EquipmentRepository extends JpaRepository<Equipment, Long> {
     boolean existsByCode(String code);
 
     // ----------------------------------------------------------------
-    // CORE-04: Tìm kiếm + phân trang cho Admin
-    // keyword khớp tên hoặc mã thiết bị (case-insensitive)
+    // CORE-04: Tách 2 query riêng để tránh lỗi so sánh null enum
+    // trong JPQL (Hibernate không xử lý :param IS NULL với enum tốt)
     // ----------------------------------------------------------------
+
+    // Khi KHÔNG lọc theo category
     @Query("""
         SELECT e FROM Equipment e
         WHERE e.active = true
         AND (:keyword IS NULL
              OR LOWER(e.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
              OR LOWER(e.code) LIKE LOWER(CONCAT('%', :keyword, '%')))
-        AND (:category IS NULL OR e.category = :category)
     """)
-    Page<Equipment> searchActive(
+    Page<Equipment> searchActiveNoCategory(
+            @Param("keyword") String keyword,
+            Pageable pageable
+    );
+
+    // Khi CÓ lọc theo category
+    @Query("""
+        SELECT e FROM Equipment e
+        WHERE e.active = true
+        AND e.category = :category
+        AND (:keyword IS NULL
+             OR LOWER(e.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
+             OR LOWER(e.code) LIKE LOWER(CONCAT('%', :keyword, '%')))
+    """)
+    Page<Equipment> searchActiveWithCategory(
             @Param("keyword")  String keyword,
             @Param("category") EquipmentCategory category,
             Pageable pageable
     );
 
     // ----------------------------------------------------------------
-    // CORE-06: Giảng viên chọn thiết bị để cấp cho sinh viên
-    // Chỉ lấy thiết bị còn hàng
+    // CORE-06: Thiết bị còn hàng cho giảng viên chọn
     // ----------------------------------------------------------------
     @Query("""
         SELECT e FROM Equipment e
@@ -48,8 +62,7 @@ public interface EquipmentRepository extends JpaRepository<Equipment, Long> {
     List<Equipment> findAllAvailable();
 
     // ----------------------------------------------------------------
-    // CORE-08: Trừ tồn kho – dùng @Modifying để update trực tiếp DB
-    // Tránh load entity vào memory rồi save từng cái
+    // CORE-08: Trừ tồn kho
     // ----------------------------------------------------------------
     @Modifying
     @Query("""
@@ -61,7 +74,7 @@ public interface EquipmentRepository extends JpaRepository<Equipment, Long> {
     int decreaseStock(@Param("id") Long id, @Param("qty") int qty);
 
     // ----------------------------------------------------------------
-    // EXT-4: Thống kê thiết bị đang được mượn (không dùng for-loop)
+    // EXT-4: Thống kê thiết bị đang mượn theo danh mục
     // ----------------------------------------------------------------
     @Query("""
         SELECT e.category, SUM(bd.quantityIssued)

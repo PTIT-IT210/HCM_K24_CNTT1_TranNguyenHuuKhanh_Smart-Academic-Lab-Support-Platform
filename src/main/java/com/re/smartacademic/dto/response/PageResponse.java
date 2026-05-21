@@ -1,11 +1,11 @@
 package com.re.smartacademic.dto.response;
 
-import lombok.Getter;
 import org.springframework.data.domain.Page;
 
 import java.util.List;
 
-@Getter
+// Bỏ @Getter – thêm getter tường minh để chắc chắn Thymeleaf truy cập được
+// Lombok @Getter đôi khi không generate đúng khi class có constructor thủ công
 public class PageResponse<T> {
 
     private final List<T> content;
@@ -25,4 +25,12 @@ public class PageResponse<T> {
         this.first         = page.isFirst();
         this.last          = page.isLast();
     }
+
+    public List<T> getContent()      { return content; }
+    public int getCurrentPage()      { return currentPage; }
+    public int getTotalPages()       { return totalPages; }
+    public long getTotalElements()   { return totalElements; }
+    public int getPageSize()         { return pageSize; }
+    public boolean isFirst()         { return first; }
+    public boolean isLast()          { return last; }
 }
