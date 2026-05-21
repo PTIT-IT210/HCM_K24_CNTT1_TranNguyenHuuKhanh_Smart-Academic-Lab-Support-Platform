@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Chỉnh sửa hồ sơ')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container main-content">
+    <div class="page-header">
+        <h1><i class="bi bi-pencil me-2"></i>Chỉnh sửa hồ sơ</h1>
+    </div>
+
+    <!-- Flash messages -->
+    <div th:if="${errorMessage}" class="alert alert-danger">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${errorMessage}"></span>
+    </div>
+
+    <div class="row g-4">
+        <!-- Avatar upload -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header"><i class="bi bi-camera me-2"></i>Ảnh đại diện</div>
+                <div class="card-body text-center">
+                    <img th:if="${profile.avatarUrl != null}"
+                         th:src="@{${profile.avatarUrl}}"
+                         class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;"
+                         alt="Avatar"/>
+                    <div th:if="${profile.avatarUrl == null}"
+                         class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto mb-3"
+                         style="width: 150px; height: 150px;">
+                        <i class="bi bi-person-fill" style="font-size: 4rem; color: #ccc;"></i>
+                    </div>
+
+                    <form th:action="@{/profile/avatar}" method="post" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <input type="file" class="form-control" name="file" accept="image/*"/>
+                        </div>
+                        <button type="submit" class="btn btn-outline-primary btn-sm w-100">
+                            <i class="bi bi-upload me-1"></i>Tải lên
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile form -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header"><i class="bi bi-person-lines-fill me-2"></i>Thông tin cá nhân</div>
+                <div class="card-body">
+                    <form th:action="@{/profile/edit}" th:object="${profileUpdateRequest}" method="post" novalidate>
+                        <!-- Họ tên -->
+                        <div class="mb-3">
+                            <label for="fullName" class="form-label">Họ và tên <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="fullName" th:field="*{fullName}"
+                                   th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'"/>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Số điện thoại</label>
+                            <input type="tel" class="form-control" id="phone" th:field="*{phone}"
+                                   th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'"/>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                        </div>
+
+                        <!-- Address -->
+                        <div class="mb-3">
+                            <label for="address" class="form-label">Địa chỉ</label>
+                            <textarea class="form-control" id="address" th:field="*{address}" rows="2"
+                                      th:classappend="${#fields.hasErrors('address')} ? 'is-invalid'"></textarea>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></div>
+                        </div>
+
+                        <!-- Date of birth -->
+                        <div class="mb-3">
+                            <label for="dateOfBirth" class="form-label">Ngày sinh</label>
+                            <input type="date" class="form-control" id="dateOfBirth" th:field="*{dateOfBirth}"
+                                   th:classappend="${#fields.hasErrors('dateOfBirth')} ? 'is-invalid'"/>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('dateOfBirth')}" th:errors="*{dateOfBirth}"></div>
+                        </div>
+
+                        <!-- Bio -->
+                        <div class="mb-4">
+                            <label for="bio" class="form-label">Giới thiệu bản thân</label>
+                            <textarea class="form-control" id="bio" th:field="*{bio}" rows="3"
+                                      th:classappend="${#fields.hasErrors('bio')} ? 'is-invalid'"></textarea>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('bio')}" th:errors="*{bio}"></div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-1"></i>Lưu thay đổi
+                            </button>
+                            <a th:href="@{/profile}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Quay lại
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

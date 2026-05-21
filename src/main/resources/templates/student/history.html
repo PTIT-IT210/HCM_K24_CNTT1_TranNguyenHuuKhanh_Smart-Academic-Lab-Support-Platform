@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Hồ sơ học thuật')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container main-content">
+    <div class="page-header">
+        <h1><i class="bi bi-clock-history me-2"></i>Hồ sơ học thuật liên kết</h1>
+    </div>
+
+    <div th:if="${#lists.isEmpty(history)}" class="card">
+        <div class="card-body empty-state">
+            <i class="bi bi-journal-x"></i>
+            Chưa có dữ liệu hồ sơ học thuật.
+        </div>
+    </div>
+
+    <!-- History cards -->
+    <div th:each="h : ${history}" class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>
+                <i class="bi bi-calendar-event me-1"></i>
+                <strong th:text="${#temporals.format(h.sessionDate, 'dd/MM/yyyy')}"></strong>
+                <span class="text-muted" th:text="${#temporals.format(h.startTime, 'HH:mm')} + ' – ' + ${#temporals.format(h.endTime, 'HH:mm')}"></span>
+            </span>
+            <span class="badge badge-status" th:classappend="'badge-' + ${h.sessionStatus}" th:text="${h.sessionStatus}"></span>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <!-- Session info -->
+                <div class="col-md-6">
+                    <h6 class="fw-bold mb-2"><i class="bi bi-info-circle me-1"></i>Thông tin buổi tư vấn</h6>
+                    <p class="mb-1"><strong>Giảng viên:</strong> <span th:text="${h.lecturerName}"></span></p>
+                    <p class="mb-1"><strong>Khoa:</strong> <span th:text="${h.departmentName}"></span></p>
+                    <p class="mb-1" th:if="${h.topic}"><strong>Chủ đề:</strong> <span th:text="${h.topic}"></span></p>
+                </div>
+
+                <!-- Evaluation -->
+                <div class="col-md-6" th:if="${h.score != null}">
+                    <h6 class="fw-bold mb-2"><i class="bi bi-star me-1"></i>Đánh giá</h6>
+                    <p class="mb-1">
+                        <strong>Điểm:</strong>
+                        <span class="badge bg-primary fs-6" th:text="${h.score} + '/10'"></span>
+                    </p>
+                    <p class="mb-1">
+                        <strong>Năng lực:</strong>
+                        <span class="badge bg-info" th:text="${h.competencyLevel}"></span>
+                    </p>
+                    <p class="mb-1" th:if="${h.comments}"><strong>Nhận xét:</strong> <span th:text="${h.comments}"></span></p>
+                    <p class="mb-1" th:if="${h.recommendations}"><strong>Khuyến nghị:</strong> <span th:text="${h.recommendations}"></span></p>
+                </div>
+                <div class="col-md-6" th:if="${h.score == null && h.sessionStatus.name() != 'CANCELLED'}">
+                    <h6 class="fw-bold mb-2 text-muted"><i class="bi bi-star me-1"></i>Đánh giá</h6>
+                    <p class="text-muted small">Chưa có đánh giá.</p>
+                </div>
+            </div>
+
+            <!-- Borrowing details -->
+            <div th:if="${h.borrowedEquipments != null && !h.borrowedEquipments.isEmpty()}" class="mt-3">
+                <h6 class="fw-bold mb-2">
+                    <i class="bi bi-box-seam me-1"></i>Thiết bị mượn
+                    <span class="badge badge-status ms-2" th:classappend="'badge-' + ${h.borrowStatus}" th:text="${h.borrowStatus}"></span>
+                </h6>
+                <table class="table table-sm">
+                    <thead>
+                    <tr>
+                        <th>Mã</th>
+                        <th>Tên</th>
+                        <th>Danh mục</th>
+                        <th>SL yêu cầu</th>
+                        <th>SL xuất</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="eq : ${h.borrowedEquipments}">
+                        <td><code th:text="${eq.equipmentCode}"></code></td>
+                        <td th:text="${eq.equipmentName}"></td>
+                        <td><span class="badge bg-secondary" th:text="${eq.category}"></span></td>
+                        <td th:text="${eq.quantityRequested}"></td>
+                        <td th:text="${eq.quantityIssued}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

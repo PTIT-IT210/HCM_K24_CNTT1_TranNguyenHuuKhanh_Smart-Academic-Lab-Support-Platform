@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container main-content">
+    <div class="page-header">
+        <h1><i class="bi bi-speedometer2 me-2"></i>Admin Dashboard</h1>
+    </div>
+
+    <!-- Metric Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="stat-value" th:text="${stats.totalStudents}">0</div>
+                <div class="stat-label"><i class="bi bi-people me-1"></i>Sinh viên</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card accent-secondary">
+                <div class="stat-value" th:text="${stats.totalLecturers}">0</div>
+                <div class="stat-label"><i class="bi bi-person-workspace me-1"></i>Giảng viên</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card accent-success">
+                <div class="stat-value" th:text="${stats.totalEquipments}">0</div>
+                <div class="stat-label"><i class="bi bi-tools me-1"></i>Thiết bị</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card accent-warning">
+                <div class="stat-value" th:text="${stats.totalBorrowingActive}">0</div>
+                <div class="stat-label"><i class="bi bi-box-seam me-1"></i>Đang mượn</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Session Status Chart -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-pie-chart me-2"></i>Phân bố buổi tư vấn theo trạng thái
+                </div>
+                <div class="card-body">
+                    <canvas id="sessionChart" height="260"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Equipment In Use Chart -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-bar-chart me-2"></i>Thiết bị đang được mượn theo danh mục
+                </div>
+                <div class="card-body">
+                    <canvas id="equipChart" height="260"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top 5 Lecturers -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <i class="bi bi-trophy me-2"></i>Top 5 giảng viên hoàn thành nhiều buổi tư vấn nhất
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Giảng viên</th>
+                    <th>Khoa</th>
+                    <th>Số buổi</th>
+                    <th>Điểm TB</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="lec, iterStat : ${stats.top5Lecturers}">
+                    <td th:text="${iterStat.index + 1}"></td>
+                    <td th:text="${lec.lecturerName}"></td>
+                    <td th:text="${lec.departmentName}"></td>
+                    <td th:text="${lec.totalSessions}"></td>
+                    <td><span class="badge bg-primary" th:text="${#numbers.formatDecimal(lec.avgScore, 1, 1)}"></span></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(stats.top5Lecturers)}">
+                    <td colspan="5" class="empty-state">Chưa có dữ liệu.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    const sessionLabels = /*[[${stats.sessionStatusChart['labels']}]]*/ [];
+    const sessionData   = /*[[${stats.sessionStatusChart['data']}]]*/ [];
+    new Chart(document.getElementById('sessionChart'), {
+        type: 'doughnut',
+        data: {
+            labels: sessionLabels,
+            datasets: [{ data: sessionData,
+                backgroundColor: ['#ffd166','#4361ee','#06d6a0','#ef476f'] }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    const equipLabels = /*[[${stats.equipmentInUseChart['labels']}]]*/ [];
+    const equipData   = /*[[${stats.equipmentInUseChart['data']}]]*/ [];
+    new Chart(document.getElementById('equipChart'), {
+        type: 'bar',
+        data: {
+            labels: equipLabels,
+            datasets: [{ label: 'Số lượng đang mượn', data: equipData,
+                backgroundColor: '#7209b7', borderRadius: 8 }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } },
+                   scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Thiết bị')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container main-content">
+    <div class="page-header">
+        <h1>
+            <i class="bi bi-tools me-2"></i>
+            <span th:text="${equipment != null ? 'Chỉnh sửa thiết bị' : 'Thêm thiết bị mới'}"></span>
+        </h1>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form th:action="${equipment != null ? '/admin/equipments/' + equipment.id + '/edit' : '/admin/equipments'}"
+                  th:object="${equipmentRequest}" method="post" novalidate>
+
+                <div class="row g-3">
+                    <!-- Mã thiết bị -->
+                    <div class="col-md-4">
+                        <label for="code" class="form-label">Mã thiết bị <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="code" th:field="*{code}"
+                               th:classappend="${#fields.hasErrors('code')} ? 'is-invalid'"/>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
+                    </div>
+
+                    <!-- Tên thiết bị -->
+                    <div class="col-md-8">
+                        <label for="name" class="form-label">Tên thiết bị <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" th:field="*{name}"
+                               th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"/>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                    </div>
+
+                    <!-- Danh mục -->
+                    <div class="col-md-4">
+                        <label for="category" class="form-label">Danh mục <span class="text-danger">*</span></label>
+                        <select class="form-select" id="category" th:field="*{category}"
+                                th:classappend="${#fields.hasErrors('category')} ? 'is-invalid'">
+                            <option value="">— Chọn —</option>
+                            <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}"></option>
+                        </select>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></div>
+                    </div>
+
+                    <!-- Phòng lab -->
+                    <div class="col-md-4">
+                        <label for="labRoomTypeId" class="form-label">Loại phòng lab</label>
+                        <select class="form-select" id="labRoomTypeId" th:field="*{labRoomTypeId}">
+                            <option value="">— Không chọn —</option>
+                            <option th:each="room : ${labRoomTypes}" th:value="${room.id}" th:text="${room.name}"></option>
+                        </select>
+                    </div>
+
+                    <!-- Đơn vị -->
+                    <div class="col-md-4">
+                        <label for="unit" class="form-label">Đơn vị tính <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="unit" th:field="*{unit}"
+                               th:classappend="${#fields.hasErrors('unit')} ? 'is-invalid'" placeholder="cái, bộ, cuốn..."/>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('unit')}" th:errors="*{unit}"></div>
+                    </div>
+
+                    <!-- Tổng số lượng -->
+                    <div class="col-md-6">
+                        <label for="quantityTotal" class="form-label">Tổng số lượng <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="quantityTotal" th:field="*{quantityTotal}" min="0"
+                               th:classappend="${#fields.hasErrors('quantityTotal')} ? 'is-invalid'"/>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('quantityTotal')}" th:errors="*{quantityTotal}"></div>
+                    </div>
+
+                    <!-- Số lượng khả dụng -->
+                    <div class="col-md-6">
+                        <label for="quantityAvailable" class="form-label">Số lượng khả dụng <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="quantityAvailable" th:field="*{quantityAvailable}" min="0"
+                               th:classappend="${#fields.hasErrors('quantityAvailable')} ? 'is-invalid'"/>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('quantityAvailable')}" th:errors="*{quantityAvailable}"></div>
+                    </div>
+
+                    <!-- Mô tả -->
+                    <div class="col-12">
+                        <label for="description" class="form-label">Mô tả</label>
+                        <textarea class="form-control" id="description" th:field="*{description}" rows="3"
+                                  th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"></textarea>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i>
+                        <span th:text="${equipment != null ? 'Cập nhật' : 'Thêm mới'}"></span>
+                    </button>
+                    <a th:href="@{/admin/equipments}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Quay lại
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

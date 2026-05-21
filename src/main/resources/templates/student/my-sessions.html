@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Lịch tư vấn của tôi')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container main-content">
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <h1><i class="bi bi-calendar-check me-2"></i>Lịch tư vấn của tôi</h1>
+        <a th:href="@{/student/sessions/book}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Đặt lịch mới
+        </a>
+    </div>
+
+    <!-- Flash messages -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle-fill me-2"></i><span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Sessions table -->
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead>
+                <tr>
+                    <th>Ngày</th>
+                    <th>Giờ</th>
+                    <th>Giảng viên</th>
+                    <th>Khoa</th>
+                    <th>Chủ đề</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${sessions}">
+                    <td th:text="${#temporals.format(s.sessionDate, 'dd/MM/yyyy')}"></td>
+                    <td th:text="${#temporals.format(s.startTime, 'HH:mm')} + ' - ' + ${#temporals.format(s.endTime, 'HH:mm')}"></td>
+                    <td th:text="${s.lecturerName}"></td>
+                    <td th:text="${s.departmentName}"></td>
+                    <td>
+                        <span th:text="${s.topic}" th:if="${s.topic != null && !s.topic.isEmpty()}"></span>
+                        <span class="text-muted" th:if="${s.topic == null || s.topic.isEmpty()}">—</span>
+                    </td>
+                    <td><span class="badge badge-status" th:classappend="'badge-' + ${s.status}" th:text="${s.status}"></span></td>
+                    <td class="text-end">
+                        <!-- Chỉ cho hủy nếu đang PENDING -->
+                        <div th:if="${s.status.name() == 'PENDING'}">
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                    data-bs-toggle="modal" th:data-bs-target="'#cancelModal' + ${s.id}">
+                                <i class="bi bi-x-lg me-1"></i>Hủy
+                            </button>
+                        </div>
+
+                        <!-- Hiển thị lý do hủy nếu đã CANCELLED -->
+                        <small th:if="${s.status.name() == 'CANCELLED' && s.cancelReason != null}"
+                               class="text-muted" th:text="'Lý do: ' + ${s.cancelReason}"></small>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(sessions)}">
+                    <td colspan="7" class="empty-state">
+                        <i class="bi bi-calendar-x"></i>
+                        Chưa có lịch tư vấn nào.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Cancel Modals -->
+<div th:each="s : ${sessions}" th:if="${s.status.name() == 'PENDING'}">
+    <div class="modal fade" th:id="'cancelModal' + ${s.id}" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Hủy lịch tư vấn</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form th:action="@{/student/sessions/{id}/cancel(id=${s.id})}" method="post">
+                    <div class="modal-body">
+                        <p>Bạn muốn hủy lịch với <strong th:text="${s.lecturerName}"></strong>
+                           ngày <strong th:text="${#temporals.format(s.sessionDate, 'dd/MM/yyyy')}"></strong>?</p>
+                        <div class="mb-3">
+                            <label for="cancelReason" class="form-label">Lý do hủy <span class="text-danger">*</span></label>
+                            <textarea class="form-control" name="cancelReason" rows="3" required
+                                      placeholder="Vui lòng nhập lý do hủy lịch..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-x-lg me-1"></i>Xác nhận hủy
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản lý thiết bị')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container main-content">
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <h1><i class="bi bi-tools me-2"></i>Quản lý thiết bị</h1>
+        <a th:href="@{/admin/equipments/new}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Thêm thiết bị
+        </a>
+    </div>
+
+    <!-- Flash messages -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i><span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form th:action="@{/admin/equipments}" method="get" class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label for="keyword" class="form-label">Tìm kiếm</label>
+                    <input type="text" class="form-control" id="keyword" name="keyword"
+                           th:value="${keyword}" placeholder="Tên hoặc mã thiết bị..."/>
+                </div>
+                <div class="col-md-4">
+                    <label for="category" class="form-label">Danh mục</label>
+                    <select class="form-select" id="category" name="category">
+                        <option value="">— Tất cả —</option>
+                        <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}"
+                                th:selected="${category != null && category == cat}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search me-1"></i>Tìm kiếm
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Equipment Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Tên thiết bị</th>
+                    <th>Danh mục</th>
+                    <th>Phòng lab</th>
+                    <th>Tổng SL</th>
+                    <th>Khả dụng</th>
+                    <th>ĐVT</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="eq : ${equipments.content}">
+                    <td><code th:text="${eq.code}"></code></td>
+                    <td th:text="${eq.name}"></td>
+                    <td><span class="badge bg-secondary" th:text="${eq.category}"></span></td>
+                    <td th:text="${eq.labRoomTypeName}"></td>
+                    <td th:text="${eq.quantityTotal}"></td>
+                    <td>
+                        <span th:class="${eq.quantityAvailable > 0 ? 'text-success fw-bold' : 'text-danger fw-bold'}"
+                              th:text="${eq.quantityAvailable}"></span>
+                    </td>
+                    <td th:text="${eq.unit}"></td>
+                    <td class="text-end">
+                        <a th:href="@{/admin/equipments/{id}/edit(id=${eq.id})}" class="btn btn-sm btn-outline-primary me-1">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form th:action="@{/admin/equipments/{id}/delete(id=${eq.id})}" method="post" class="d-inline"
+                              onsubmit="return confirm('Bạn chắc chắn muốn xóa?')">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(equipments.content)}">
+                    <td colspan="8" class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        Không tìm thấy thiết bị nào.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <nav th:if="${equipments.totalPages > 1}" class="mt-3">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${equipments.first} ? 'disabled'">
+                <a class="page-link" th:href="@{/admin/equipments(keyword=${keyword}, category=${category}, page=${equipments.currentPage - 1})}">&laquo;</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, equipments.totalPages - 1)}"
+                th:classappend="${i == equipments.currentPage} ? 'active'">
+                <a class="page-link" th:href="@{/admin/equipments(keyword=${keyword}, category=${category}, page=${i})}" th:text="${i + 1}"></a>
+            </li>
+            <li class="page-item" th:classappend="${equipments.last} ? 'disabled'">
+                <a class="page-link" th:href="@{/admin/equipments(keyword=${keyword}, category=${category}, page=${equipments.currentPage + 1})}">&raquo;</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

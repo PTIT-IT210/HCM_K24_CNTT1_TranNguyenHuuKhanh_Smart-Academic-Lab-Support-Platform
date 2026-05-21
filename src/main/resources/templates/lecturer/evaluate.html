@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đánh giá buổi tư vấn')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container main-content">
+    <div class="page-header">
+        <h1><i class="bi bi-pencil-square me-2"></i>Đánh giá buổi tư vấn</h1>
+    </div>
+
+    <!-- Session info -->
+    <div class="card mb-4">
+        <div class="card-header"><i class="bi bi-info-circle me-2"></i>Thông tin buổi tư vấn</div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3"><strong>Sinh viên:</strong> <span th:text="${session.studentName}"></span></div>
+                <div class="col-md-3"><strong>Ngày:</strong> <span th:text="${#temporals.format(session.sessionDate, 'dd/MM/yyyy')}"></span></div>
+                <div class="col-md-3"><strong>Giờ:</strong> <span th:text="${#temporals.format(session.startTime, 'HH:mm')} + ' - ' + ${#temporals.format(session.endTime, 'HH:mm')}"></span></div>
+                <div class="col-md-3"><strong>Chủ đề:</strong> <span th:text="${session.topic ?: '—'}"></span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Evaluation form -->
+    <div class="card">
+        <div class="card-header"><i class="bi bi-star me-2"></i>Form đánh giá</div>
+        <div class="card-body">
+            <form th:action="@{/lecturer/sessions/{id}/evaluate(id=${session.id})}"
+                  th:object="${evaluationRequest}" method="post" novalidate>
+
+                <div class="row g-3">
+                    <!-- Điểm -->
+                    <div class="col-md-4">
+                        <label for="score" class="form-label">Điểm (1–10) <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="score" th:field="*{score}" min="1" max="10"
+                               th:classappend="${#fields.hasErrors('score')} ? 'is-invalid'"/>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('score')}" th:errors="*{score}"></div>
+                    </div>
+
+                    <!-- Mức năng lực -->
+                    <div class="col-md-4">
+                        <label for="competencyLevel" class="form-label">Mức năng lực <span class="text-danger">*</span></label>
+                        <select class="form-select" id="competencyLevel" th:field="*{competencyLevel}"
+                                th:classappend="${#fields.hasErrors('competencyLevel')} ? 'is-invalid'">
+                            <option value="">— Chọn —</option>
+                            <option value="WEAK">Yếu</option>
+                            <option value="AVERAGE">Trung bình</option>
+                            <option value="GOOD">Khá</option>
+                            <option value="EXCELLENT">Xuất sắc</option>
+                        </select>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('competencyLevel')}" th:errors="*{competencyLevel}"></div>
+                    </div>
+
+                    <!-- Nhận xét -->
+                    <div class="col-12">
+                        <label for="comments" class="form-label">Nhận xét <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="comments" th:field="*{comments}" rows="3"
+                                  th:classappend="${#fields.hasErrors('comments')} ? 'is-invalid'"
+                                  placeholder="Nhận xét về buổi tư vấn..."></textarea>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('comments')}" th:errors="*{comments}"></div>
+                    </div>
+
+                    <!-- Khuyến nghị -->
+                    <div class="col-12">
+                        <label for="recommendations" class="form-label">Khuyến nghị</label>
+                        <textarea class="form-control" id="recommendations" th:field="*{recommendations}" rows="2"
+                                  placeholder="Hướng cải thiện, tài liệu tham khảo..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Borrowing equipment section -->
+                <hr class="my-4"/>
+                <h5 class="mb-3"><i class="bi bi-box-seam me-2"></i>Chỉ định thiết bị mượn <span class="text-muted small">(không bắt buộc)</span></h5>
+
+                <div id="borrowingContainer">
+                    <!-- Dynamic rows added by JS -->
+                </div>
+
+                <button type="button" class="btn btn-outline-primary btn-sm mb-3" onclick="addBorrowingRow()">
+                    <i class="bi bi-plus-lg me-1"></i>Thêm thiết bị
+                </button>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i>Gửi đánh giá
+                    </button>
+                    <a th:href="@{/lecturer/sessions}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Quay lại
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+
+<script th:inline="javascript">
+    const equipments = /*[[${equipments}]]*/ [];
+    let rowIndex = 0;
+
+    function addBorrowingRow() {
+        const container = document.getElementById('borrowingContainer');
+        const row = document.createElement('div');
+        row.className = 'row g-2 mb-2 align-items-end borrowing-row';
+        row.innerHTML = `
+            <div class="col-md-6">
+                <select class="form-select" name="borrowingDetails[${rowIndex}].equipmentId" required>
+                    <option value="">— Chọn thiết bị —</option>
+                    ${equipments.map(e => `<option value="${e.id}">${e.code} – ${e.name} (Còn: ${e.quantityAvailable} ${e.unit})</option>`).join('')}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <input type="number" class="form-control" name="borrowingDetails[${rowIndex}].quantityRequested"
+                       min="1" value="1" placeholder="Số lượng" required/>
+            </div>
+            <div class="col-md-3">
+                <button type="button" class="btn btn-outline-danger btn-sm w-100" onclick="this.closest('.borrowing-row').remove()">
+                    <i class="bi bi-trash me-1"></i>Xóa
+                </button>
+            </div>
+        `;
+        container.appendChild(row);
+        rowIndex++;
+    }
+</script>
+</body>
+</html>

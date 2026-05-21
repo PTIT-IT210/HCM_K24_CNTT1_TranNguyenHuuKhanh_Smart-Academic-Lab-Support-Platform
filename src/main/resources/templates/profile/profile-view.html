@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Hồ sơ cá nhân')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container main-content">
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <h1><i class="bi bi-person-circle me-2"></i>Hồ sơ cá nhân</h1>
+        <a th:href="@{/profile/edit}" class="btn btn-primary">
+            <i class="bi bi-pencil me-1"></i>Chỉnh sửa
+        </a>
+    </div>
+
+    <!-- Flash messages -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle-fill me-2"></i><span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <!-- Avatar -->
+                <div class="col-md-3 text-center">
+                    <img th:if="${profile.avatarUrl != null}"
+                         th:src="@{${profile.avatarUrl}}"
+                         class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;"
+                         alt="Avatar"/>
+                    <div th:if="${profile.avatarUrl == null}"
+                         class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto mb-3"
+                         style="width: 150px; height: 150px;">
+                        <i class="bi bi-person-fill" style="font-size: 4rem; color: #ccc;"></i>
+                    </div>
+                    <h5 th:text="${profile.fullName}" class="fw-bold"></h5>
+                    <span class="badge bg-primary" th:text="${profile.role}"></span>
+                </div>
+
+                <!-- Profile info -->
+                <div class="col-md-9">
+                    <table class="table table-borderless">
+                        <tr>
+                            <td class="fw-bold text-muted" style="width: 160px;">Tên đăng nhập</td>
+                            <td th:text="${profile.username}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold text-muted">Email</td>
+                            <td th:text="${profile.email}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold text-muted">Số điện thoại</td>
+                            <td th:text="${profile.phone ?: '—'}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold text-muted">Trạng thái</td>
+                            <td>
+                                <span th:if="${profile.active}" class="badge bg-success">Hoạt động</span>
+                                <span th:if="${!profile.active}" class="badge bg-danger">Bị khóa</span>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đặt lịch tư vấn')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container main-content">
+    <div class="page-header">
+        <h1><i class="bi bi-calendar-plus me-2"></i>Đặt lịch tư vấn</h1>
+    </div>
+
+    <!-- Thông báo lỗi -->
+    <div th:if="${errorMessage}" class="alert alert-danger">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${errorMessage}"></span>
+    </div>
+
+    <div class="row g-4">
+        <!-- Bước 1: Chọn khoa -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header"><i class="bi bi-building me-2"></i>Bước 1: Chọn khoa</div>
+                <div class="card-body">
+                    <form th:action="@{/student/sessions/book}" method="get">
+                        <select class="form-select mb-3" name="departmentId" onchange="this.form.submit()">
+                            <option value="">— Chọn khoa —</option>
+                            <option th:each="dept : ${departments}" th:value="${dept.id}" th:text="${dept.name}"
+                                    th:selected="${departmentId != null && departmentId == dept.id}"></option>
+                        </select>
+                    </form>
+
+                    <!-- Danh sách giảng viên -->
+                    <div th:if="${lecturers != null}">
+                        <h6 class="fw-bold mb-2">Giảng viên:</h6>
+                        <div th:each="lec : ${lecturers}" class="border rounded p-2 mb-2">
+                            <div class="fw-semibold" th:text="${lec.user.profile.fullName}"></div>
+                            <small class="text-muted">
+                                <span th:if="${lec.academicRank}" th:text="${lec.academicRank} + ' · '"></span>
+                                <span th:text="${lec.specialization}"></span>
+                            </small>
+                            <div><small class="text-muted">ID: <span th:text="${lec.id}"></span></small></div>
+                        </div>
+                        <div th:if="${#lists.isEmpty(lecturers)}" class="text-muted small">
+                            Không có giảng viên trong khoa này.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bước 2: Form đặt lịch -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header"><i class="bi bi-pencil-square me-2"></i>Bước 2: Điền thông tin</div>
+                <div class="card-body">
+                    <form th:action="@{/student/sessions/book}" th:object="${bookRequest}" method="post" novalidate>
+
+                        <!-- Giảng viên -->
+                        <div class="mb-3">
+                            <label for="lecturerId" class="form-label">Giảng viên <span class="text-danger">*</span></label>
+                            <select class="form-select" id="lecturerId" th:field="*{lecturerId}"
+                                    th:classappend="${#fields.hasErrors('lecturerId')} ? 'is-invalid'">
+                                <option value="">— Chọn giảng viên —</option>
+                                <option th:if="${lecturers != null}" th:each="lec : ${lecturers}"
+                                        th:value="${lec.id}" th:text="${lec.user.profile.fullName}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('lecturerId')}" th:errors="*{lecturerId}"></div>
+                        </div>
+
+                        <!-- Ngày -->
+                        <div class="mb-3">
+                            <label for="sessionDate" class="form-label">Ngày tư vấn <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="sessionDate" th:field="*{sessionDate}"
+                                   th:classappend="${#fields.hasErrors('sessionDate')} ? 'is-invalid'"/>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('sessionDate')}" th:errors="*{sessionDate}"></div>
+                        </div>
+
+                        <!-- Giờ -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="startTime" class="form-label">Giờ bắt đầu <span class="text-danger">*</span></label>
+                                <input type="time" class="form-control" id="startTime" th:field="*{startTime}"
+                                       th:classappend="${#fields.hasErrors('startTime')} ? 'is-invalid'"/>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('startTime')}" th:errors="*{startTime}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="endTime" class="form-label">Giờ kết thúc <span class="text-danger">*</span></label>
+                                <input type="time" class="form-control" id="endTime" th:field="*{endTime}"
+                                       th:classappend="${#fields.hasErrors('endTime')} ? 'is-invalid'"/>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('endTime')}" th:errors="*{endTime}"></div>
+                            </div>
+                        </div>
+
+                        <!-- Chủ đề -->
+                        <div class="mb-4">
+                            <label for="topic" class="form-label">Chủ đề tư vấn</label>
+                            <textarea class="form-control" id="topic" th:field="*{topic}" rows="3"
+                                      placeholder="Mô tả vấn đề cần tư vấn..."
+                                      th:classappend="${#fields.hasErrors('topic')} ? 'is-invalid'"></textarea>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('topic')}" th:errors="*{topic}"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-calendar-check me-1"></i>Đặt lịch
+                        </button>
+                        <a th:href="@{/student/sessions}" class="btn btn-outline-secondary ms-2">
+                            <i class="bi bi-arrow-left me-1"></i>Quay lại
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
